@@ -179,11 +179,11 @@ const itemOf = c => TIMELINE[+c.dataset.p].items[+c.dataset.k];
 let journeyKey = "";
 function applyJourney() {
   if (!field) return;
-  const cx = innerWidth * (isWide() ? 0.55 : 0.5);
+  const wide = isWide(), cx = innerWidth * 0.55, cy = innerHeight * 0.5;
   let best = null, bd = Infinity;
   for (const c of cardEls) {
     if (c.classList.contains("dim")) continue;
-    const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cx);
+    const r = c.getBoundingClientRect(), d = wide ? Math.abs(r.left + r.width / 2 - cx) : Math.abs(r.top + r.height / 2 - cy);
     if (d < bd) { bd = d; best = c; }
   }
   if (!best) return;
@@ -191,9 +191,9 @@ function applyJourney() {
   if (shape + color === journeyKey) return;
   journeyKey = shape + color;
   const vw = field.viewWidth, vh = field.viewHeight;
-  const pl = isWide() ? { x: vw * 0.26, y: vh * 0.12, scale: Math.min(1, vw / 9) } : { x: 0, y: vh * 0.1, scale: Math.min(0.55, vw / 4.6) };
+  const pl = isWide() ? { x: vw * 0.26, y: vh * 0.12, scale: Math.min(1, vw / 9) } : { x: 0, y: 0, scale: Math.min(0.6, vw / 4.2) };
   field.morphTo(getShape(shape), { color, ...pl, spin: shape === "heart" ? 0 : 0.2, beat: shape === "heart", duration: reduce ? 0.01 : 1.3 });
-  gsap.to(field.uniforms.uOpacity, { value: 0.85, duration: 0.8 });
+  gsap.to(field.uniforms.uOpacity, { value: isWide() ? 0.85 : 0.55, duration: 0.8 });
   document.documentElement.style.setProperty("--accent", color);
 }
 
@@ -225,7 +225,7 @@ function setupScroll() {
   // timeline: pinned and scrolled sideways on wide screens
   const track = document.getElementById("track"), bar = document.getElementById("progress");
   ScrollTrigger.matchMedia({
-    "all": () => {
+    "(min-width: 901px)": () => {
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + (isWide() ? 80 : 24));
       const tw = gsap.to(track, {
         x: () => -dist(), ease: "none",
@@ -237,7 +237,7 @@ function setupScroll() {
           }
         }
       });
-      return () => tw.kill();
+      return () => { tw.kill(); gsap.set(track, { clearProps: "transform" }); };
     }
   });
 
