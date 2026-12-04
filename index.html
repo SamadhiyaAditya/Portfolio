@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aditya Samadhiya</title>
+  <meta name="description" content="Aditya Samadhiya builds full-stack software for real businesses and AI agents that know when to speak up. B.Tech AI at Newton School of Technology, New Delhi.">
+  <meta name="theme-color" content="#08090c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308090c'/%3E%3Ctext x='16' y='22' font-family='Arial Black,Arial' font-size='14' font-weight='900' fill='%23ece8df' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader-count"><span id="count">0</span></div>
+    <div class="loader-name">Aditya Samadhiya</div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+
+  <header class="nav">
+    <a class="logo" href="#top" data-cursor="Top">AS</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="clock"><span class="pulse"></span>New Delhi <span id="time">--:--</span></div>
+  </header>
+
+  <main id="top">
+    <!-- HERO: the particles spell the name -->
+    <section class="hero" data-shape="name" data-color="#ece8df">
+      <h1 class="sr">Aditya Samadhiya</h1>
+      <div class="hero-foot">
+        <p class="hero-line reveal-up">I build software for real people,<br>and AI agents that know when to speak.</p>
+        <div class="hero-meta reveal-up">
+          <span>Full-stack &amp; agentic AI developer</span>
+          <span>B.Tech AI, Newton School of Technology</span>
+        </div>
+        <div class="scroll-cue reveal-up"><span>Scroll</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- STATEMENT -->
+    <section class="statement" data-shape="nebula" data-color="#8b8fa3" data-dim="1">
+      <p class="big-words" id="words">A chai shop on campus. An e-bike rental fleet. A battery maker. Our psychology department. Most of what I build starts with a conversation with the person who'll use it, and ends with something they open every day.</p>
+    </section>
+
+    <!-- WORK -->
+    <section class="work-intro" id="work" data-shape="nebula" data-color="#8b8fa3" data-dim="1">
+      <h2 class="mega"><span>Selected</span><span>work</span></h2>
+      <p class="work-note">Six projects, each drawn in particles. Scroll through them.</p>
+    </section>
+
+    <div id="projects"></div>
+
+    <!-- MORE -->
+    <section class="more" data-shape="wave" data-color="#5d6275">
+      <div class="more-head">
+        <h2 class="h2">More things I've made</h2>
+        <p>Smaller builds, team projects and experiments. Hover a row to open it.</p>
+      </div>
+      <ul class="rows" id="rows"></ul>
+    </section>
+
+    <!-- EXPERIENCE + ABOUT -->
+    <section class="about" id="about" data-shape="wave" data-color="#5d6275">
+      <div class="exp">
+        <h2 class="h2">Experience</h2>
+        <article class="job">
+          <div class="job-when">Dec 2025 to now</div>
+          <div class="job-main">
+            <h3>Operations &amp; Tech Head<span>Lithience Energy, Ghaziabad</span></h3>
+            <p>Lithience makes lithium-ion battery packs for e-rickshaws, e-scooters, solar storage and small devices. I joined a new business owner to sort out how day-to-day operations ran, found the gaps in the existing flow, and built a web app shaped around how the business actually works. I also built the company website, with a tabbed spec sheet for every battery type and a contact form that emails enquiries straight to the team.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="about-grid">
+        <div class="photo-wrap">
+          <div class="photo" data-cursor="Hi">
+            <!-- Replace with: <img src="/aditya.jpg" alt="Aditya Samadhiya"> -->
+            <span>Photo<br>coming soon</span>
+          </div>
+        </div>
+        <div class="about-text">
+          <h2 class="h2">About me</h2>
+          <p>I like projects where I can meet the person who'll use the thing. The chai shop owner who needed orders to stop getting lost. The psychology team who needed clean data for their research.</p>
+          <p>On the AI side I'm drawn to agents that do more than answer: ones that notice, decide, and stay out of the way when nothing's wrong. On the data side I've cleaned and modelled everything from 84 years of World Cup matches to Wi-Fi signal scans.</p>
+          <div class="edu"><b>Newton School of Technology, Rishihood University</b><span>B.Tech in Artificial Intelligence, 2024 to 2028</span></div>
+          <h3 class="h3">Off the keyboard</h3>
+          <ul class="offline">
+            <li><b>Director, Events</b><span>DAMRU, our college's cultural fest</span></li>
+            <li><b>Developer, Logistics</b><span>NEUTRON, our college's tech fest</span></li>
+            <li><b>Events team co-lead</b><span>Mio-Emocione, the psychology department's emotional café</span></li>
+            <li><b>Volleyball</b><span>On court whenever I can be</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-label="Tools I use">
+      <div class="marquee-track">
+        <span>TypeScript</span><span>Next.js</span><span>React</span><span>Node.js</span><span>Express</span><span>FastAPI</span><span>PostgreSQL</span><span>Prisma</span><span>Supabase</span><span>Firebase</span><span>MongoDB</span><span>LangGraph</span><span>LangChain</span><span>RAG</span><span>ChromaDB</span><span>pgvector</span><span>Groq</span><span>Gemini</span><span>scikit-learn</span><span>TensorFlow</span><span>pandas</span><span>Tableau</span>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact" data-shape="hello" data-color="#ece8df">
+      <div class="contact-inner">
+        <p class="contact-kicker">Internships, freelance builds, interesting problems.</p>
+        <a class="mail magnetic" href="mailto:aditya.samadhiya2024@nst.rishihood.edu.in" data-cursor="Write">
+          <span class="mail-text">aditya.samadhiya2024@<wbr>nst.rishihood.edu.in</span>
+        </a>
+        <div class="socials">
+          <a class="magnetic" href="https://www.linkedin.com/in/aditya-samadhiya-874a48337/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="magnetic" href="https://github.com/SamadhiyaAditya" target="_blank" rel="noopener">GitHub</a>
+          <a class="magnetic" href="https://leetcode.com/u/AdityaSamadhiya/" target="_blank" rel="noopener">LeetCode</a>
+          <a class="magnetic" href="https://github.com/SamadhiyaAditya/Resumes/blob/main/Resume-Aditya%20Samadhiya.pdf" target="_blank" rel="noopener">Resume</a>
+        </div>
+      </div>
+      <footer class="foot">
+        <span>Aditya Samadhiya</span>
+        <span>New Delhi, India</span>
+        <a href="#top">Back to top</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
