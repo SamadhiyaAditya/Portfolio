@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aditya Samadhiya</title>
-  <meta name="description" content="Aditya Samadhiya builds full-stack software for real businesses and AI agents that know when to speak up. B.Tech AI at Newton School of Technology, New Delhi.">
+  <meta name="description" content="Aditya Samadhiya: developer and tinkerer from New Delhi who likes making things that actually help someone, and are fun to build.">
   <meta name="theme-color" content="#08090c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308090c'/%3E%3Ctext x='16' y='22' font-family='Arial Black,Arial' font-size='14' font-weight='900' fill='%23ece8df' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E">
 </head>
@@ -21,79 +21,107 @@
   <header class="nav">
     <a class="logo" href="#top" data-cursor="Top">AS</a>
     <nav aria-label="Main">
-      <a href="#work">Work</a>
+      <a href="#everything">Work</a>
+      <a href="#freelance">Freelance</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
-    <div class="clock"><span class="pulse"></span>New Delhi <span id="time">--:--</span></div>
+    <div class="clock"><a class="avail" href="#freelance"><span class="pulse"></span>Open for freelance</a><span class="clock-time">New Delhi <span id="time">--:--</span></span></div>
   </header>
 
   <main id="top">
     <!-- HERO: the particles spell the name -->
-    <section class="hero" data-shape="name" data-color="#ece8df">
+    <section class="hero" data-shape="name" data-color="#ece8df" data-sweep="1">
       <h1 class="sr">Aditya Samadhiya</h1>
       <div class="hero-foot">
-        <p class="hero-line reveal-up">I build software for real people,<br>and AI agents that know when to speak.</p>
+        <div class="hero-left">
+        <p class="hero-line reveal-up">Tell me what's bugging you.<br>I'll build the thing that fixes it.</p>
         <div class="hero-meta reveal-up">
-          <span>Full-stack &amp; agentic AI developer</span>
+          <span>AI and full-stack developer, New Delhi</span>
           <span>B.Tech AI, Newton School of Technology</span>
+        </div>
         </div>
         <div class="scroll-cue reveal-up"><span>Scroll</span><i></i></div>
       </div>
     </section>
 
-    <!-- STATEMENT -->
-    <section class="statement" data-shape="nebula" data-color="#8b8fa3" data-dim="1">
-      <p class="big-words" id="words">A chai shop on campus. An e-bike rental fleet. A battery maker. Our psychology department. Most of what I build starts with a conversation with the person who'll use it, and ends with something they open every day.</p>
+    <!-- PERSONAL STATEMENT -->
+    <section class="statement" data-shape="galaxy" data-color="#9aa0c8" data-dim="1" data-spin="0.12">
+      <p class="big-words" id="words">Somewhere between a hobby and a habit: I notice a small problem, can't stop thinking about it, and a few late nights later there's something on screen that fixes it. I like ideas that are practical, a little creative and fun to figure out. The best part is watching someone use it without me explaining a thing.</p>
     </section>
 
-    <!-- WORK -->
-    <section class="work-intro" id="work" data-shape="nebula" data-color="#8b8fa3" data-dim="1">
-      <h2 class="mega"><span>Selected</span><span>work</span></h2>
-      <p class="work-note">Six projects, each drawn in particles. Scroll through them.</p>
-    </section>
-
-    <div id="projects"></div>
-
-    <!-- MORE -->
-    <section class="more" data-shape="wave" data-color="#5d6275">
-      <div class="more-head">
-        <h2 class="h2">More things I've made</h2>
-        <p>Smaller builds, team projects and experiments. Hover a row to open it.</p>
+    <!-- EVERYTHING, AS A TIMELINE -->
+    <section class="journey" id="everything" data-shape="ribbon" data-color="#9aa0c8">
+      <div class="journey-head">
+        <div>
+          <h2 class="h2">Everything I've built</h2>
+          <p><span id="count-all"></span> projects, newest first. Scroll through them, and open any one to read what it is and how it works.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Highlight a kind of work" id="filters"></div>
       </div>
-      <ul class="rows" id="rows"></ul>
+      <div class="track-wrap">
+        <div class="track" id="track"></div>
+      </div>
+      <div class="progress"><i id="progress"></i></div>
     </section>
 
-    <!-- EXPERIENCE + ABOUT -->
-    <section class="about" id="about" data-shape="wave" data-color="#5d6275">
-      <div class="exp">
+    <!-- EXPERIENCE -->
+    <section class="exp" data-shape="battery" data-color="#4b8bff" data-spin="0.22">
+      <div class="exp-copy">
         <h2 class="h2">Experience</h2>
         <article class="job">
           <div class="job-when">Dec 2025 to now</div>
-          <div class="job-main">
-            <h3>Operations &amp; Tech Head<span>Lithience Energy, Ghaziabad</span></h3>
-            <p>Lithience makes lithium-ion battery packs for e-rickshaws, e-scooters, solar storage and small devices. I joined a new business owner to sort out how day-to-day operations ran, found the gaps in the existing flow, and built a web app shaped around how the business actually works. I also built the company website, with a tabbed spec sheet for every battery type and a contact form that emails enquiries straight to the team.</p>
-          </div>
+          <h3>Operations &amp; Tech Head<span>Lithience Energy, Ghaziabad</span></h3>
+          <p>Lithience makes lithium-ion battery packs for e-rickshaws, e-scooters, solar storage and small devices, and runs an electric-scooter rental fleet. I joined a new business owner to find where day-to-day operations were leaking time and money, and fixed it with software.</p>
+          <p>I built <b>LEBMS</b>, the platform the business now runs on: battery assembly, component stock and dispatch on one side; scooter rentals, rider payments and a live balance sheet on the other. I also built the company website.</p>
+          <div class="stat"><b>&#8377;5&ndash;8K &rarr; &#8377;30&ndash;40K</b><span>weekly revenue, which I helped grow by fixing how operations ran</span></div>
         </article>
       </div>
+    </section>
 
+    <!-- FREELANCE -->
+    <section class="freelance" id="freelance" data-shape="network" data-color="#f0a04b" data-spin="0.15" data-dim="1">
+      <div class="fl-head">
+        <p class="fl-badge"><span class="pulse"></span>Taking on freelance projects</p>
+        <h2 class="h2">Got a business that runs on spreadsheets and WhatsApp?</h2>
+        <p class="fl-lede">I'll build you something better. I've done it for a battery maker, an EV rental fleet and a campus tea shop, and I like working directly with the person who'll use the thing.</p>
+      </div>
+      <div class="offers">
+        <article class="offer"><h3>A website that brings in work</h3><p>Fast, good-looking, easy to update, with enquiries landing straight in your inbox.</p><span>Like the Lithience Energy site</span></article>
+        <article class="offer"><h3>A tool to run your operations</h3><p>Orders, stock, staff, payments and reports in one place, built around how you already work.</p><span>Like LEBMS and Chai Adda</span></article>
+        <article class="offer"><h3>AI that does the boring part</h3><p>Agents that read documents, chase payments or answer the same questions all day, with you still in charge.</p><span>Like RevFlow AI</span></article>
+      </div>
+      <ol class="steps">
+        <li><b>We talk</b><span>You tell me what's slowing you down.</span></li>
+        <li><b>I build a first version</b><span>Something you can click on within days, not months.</span></li>
+        <li><b>You use it, I fix it</b><span>We adjust it to how you really work.</span></li>
+        <li><b>It goes live</b><span>And I stick around for changes.</span></li>
+      </ol>
+      <a class="pill big magnetic" href="mailto:adityasamadhiya003@gmail.com?subject=Freelance%20project" data-cursor="Write" style="--pc:#f0a04b">Tell me about your project</a>
+      <p class="fl-mail">or write to adityasamadhiya003@gmail.com</p>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about" data-shape="wave" data-color="#5d6275">
       <div class="about-grid">
         <div class="photo-wrap">
           <div class="photo" data-cursor="Hi">
-            <!-- Replace with: <img src="/aditya.jpg" alt="Aditya Samadhiya"> -->
-            <span>Photo<br>coming soon</span>
+            <img src="./aditya.webp" alt="Aditya Samadhiya" width="600" height="750" loading="lazy">
           </div>
         </div>
         <div class="about-text">
           <h2 class="h2">About me</h2>
-          <p>I like projects where I can meet the person who'll use the thing. The chai shop owner who needed orders to stop getting lost. The psychology team who needed clean data for their research.</p>
-          <p>On the AI side I'm drawn to agents that do more than answer: ones that notice, decide, and stay out of the way when nothing's wrong. On the data side I've cleaned and modelled everything from 84 years of World Cup matches to Wi-Fi signal scans.</p>
-          <div class="edu"><b>Newton School of Technology, Rishihood University</b><span>B.Tech in Artificial Intelligence, 2024 to 2028</span></div>
+          <p>I'm Aditya, a third-year AI student who'd rather build the thing than talk about building it. Give me a messy real-world problem and a deadline and I'm happy.</p>
+          <p>I've made apps for a tea shop, a battery and EV business and our psychology department, and I've been getting into AI agents that think a little before they talk. Outside code I run the operations side of our college fests, play volleyball, and say yes to most things that sound fun.</p>
+          <div class="edu"><b>Newton School of Technology, Rishihood University</b><span>B.Tech in Artificial Intelligence, 2024 to 2028. CGPA 8.0</span></div>
           <h3 class="h3">Off the keyboard</h3>
           <ul class="offline">
+            <li><b>Ops &amp; Logistics Head</b><span>DAMRU 26, Aarambh 26 and Quantica 26</span></li>
             <li><b>Director, Events</b><span>DAMRU, our college's cultural fest</span></li>
+            <li><b>Events Head, Off The Record</b><span>Mio-Emocione 26, the psychology department's emotional café</span></li>
+            <li><b>Events co-lead, Escape Room</b><span>Mio-Emocione 25</span></li>
             <li><b>Developer, Logistics</b><span>NEUTRON, our college's tech fest</span></li>
-            <li><b>Events team co-lead</b><span>Mio-Emocione, the psychology department's emotional café</span></li>
+            <li><b>Volunteer</b><span>Aarambh 25, a 10-day orientation for freshers</span></li>
             <li><b>Volleyball</b><span>On court whenever I can be</span></li>
           </ul>
         </div>
@@ -102,22 +130,23 @@
 
     <div class="marquee" aria-label="Tools I use">
       <div class="marquee-track">
-        <span>TypeScript</span><span>Next.js</span><span>React</span><span>Node.js</span><span>Express</span><span>FastAPI</span><span>PostgreSQL</span><span>Prisma</span><span>Supabase</span><span>Firebase</span><span>MongoDB</span><span>LangGraph</span><span>LangChain</span><span>RAG</span><span>ChromaDB</span><span>pgvector</span><span>Groq</span><span>Gemini</span><span>scikit-learn</span><span>TensorFlow</span><span>pandas</span><span>Tableau</span>
+        <span>TypeScript</span><span>Next.js</span><span>React</span><span>Node.js</span><span>Express</span><span>FastAPI</span><span>PostgreSQL</span><span>Prisma</span><span>Supabase</span><span>Firebase</span><span>MongoDB</span><span>LangGraph</span><span>LangChain</span><span>RAG</span><span>ChromaDB</span><span>pgvector</span><span>Groq</span><span>Gemini</span><span>scikit-learn</span><span>PyTorch</span><span>pandas</span><span>Tableau</span>
       </div>
     </div>
 
     <!-- CONTACT -->
-    <section class="contact" id="contact" data-shape="hello" data-color="#ece8df">
+    <section class="contact" id="contact" data-shape="hello" data-color="#ece8df" data-sweep="1">
       <div class="contact-inner">
-        <p class="contact-kicker">Internships, freelance builds, interesting problems.</p>
-        <a class="mail magnetic" href="mailto:aditya.samadhiya2024@nst.rishihood.edu.in" data-cursor="Write">
-          <span class="mail-text">aditya.samadhiya2024@<wbr>nst.rishihood.edu.in</span>
-        </a>
+        <p class="contact-kicker">Internships, freelance projects, or just an idea you want to talk through.</p>
+        <div class="mails">
+          <a class="mail" href="mailto:adityasamadhiya003@gmail.com" data-cursor="Write"><span class="mail-text">adityasamadhiya003@<wbr>gmail.com</span></a>
+          <a class="mail" href="mailto:aditya.samadhiya2024@nst.rishihood.edu.in" data-cursor="Write"><span class="mail-text">aditya.samadhiya2024@<wbr>nst.rishihood.edu.in</span></a>
+        </div>
         <div class="socials">
           <a class="magnetic" href="https://www.linkedin.com/in/aditya-samadhiya-874a48337/" target="_blank" rel="noopener">LinkedIn</a>
           <a class="magnetic" href="https://github.com/SamadhiyaAditya" target="_blank" rel="noopener">GitHub</a>
           <a class="magnetic" href="https://leetcode.com/u/AdityaSamadhiya/" target="_blank" rel="noopener">LeetCode</a>
-          <a class="magnetic" href="https://github.com/SamadhiyaAditya/Resumes/blob/main/Resume-Aditya%20Samadhiya.pdf" target="_blank" rel="noopener">Resume</a>
+          <a class="magnetic" href="https://github.com/SamadhiyaAditya/Resumes" target="_blank" rel="noopener">Resume</a>
         </div>
       </div>
       <footer class="foot">
@@ -127,6 +156,13 @@
       </footer>
     </section>
   </main>
+
+  <!-- project drawer -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-name" hidden>
+    <button class="d-close" id="d-close" aria-label="Close" data-cursor="Close">Close</button>
+    <div class="d-body" id="d-body"></div>
+  </aside>
 
   <script type="module" src="/src/main.js"></script>
 </body>

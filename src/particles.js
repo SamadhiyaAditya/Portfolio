@@ -12,8 +12,12 @@ const vert = /* glsl */ `
   uniform vec3 uMouse;
   uniform float uMouseForce;
   uniform float uBeat;
+  uniform float uSweep;
+  uniform float uDrift;
   varying float vAlpha;
   varying float vTone;
+  varying float vHot;
+  varying float vGlow;
 
   float easeInOut(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
 
@@ -29,25 +33,34 @@ const vert = /* glsl */ `
 
     // breathing drift
     float t = uTime * (.35 + aRand.w * .5);
-    pos += vec3(sin(t + aRand.x * 40.), cos(t * .9 + aRand.y * 40.), sin(t * .7 + aRand.z * 40.)) * .022;
+    pos += vec3(sin(t + aRand.x * 40.), cos(t * .9 + aRand.y * 40.), sin(t * .7 + aRand.z * 40.)) * .022 * uDrift;
 
     // heartbeat pulse (used by the AVA shape)
     pos *= 1. + uBeat * .06;
 
     vec4 world = modelMatrix * vec4(pos, 1.);
 
-    // push particles away from the cursor
+    // around the cursor: particles swirl, lift towards you and heat up in colour
     vec2 dir = world.xy - uMouse.xy;
     float dist = length(dir);
-    float push = smoothstep(.8, 0., dist) * uMouseForce;
-    world.xy += normalize(dir + 1e-4) * push * .42;
-    world.z += push * .4;
+    float hot = smoothstep(1.25, 0., dist) * uMouseForce;
+    float push = smoothstep(.38, 0., dist) * uMouseForce;
+    vec2 n = normalize(dir + 1e-4);
+    world.xy += n * push * .2 + vec2(-n.y, n.x) * hot * .28 * (aRand.x - .3);
+    world.z += hot * .55;
+
+    // a slow band of light that sweeps across the shape
+    float sx = mod(uTime * 1.5, 18.) - 9.;
+    float glow = exp(-pow(world.x - sx + world.y * .35, 2.) / .35) * uSweep;
+    world.z += glow * .18;
 
     vec4 mv = viewMatrix * world;
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * (.55 + aRand.w * .9) * uPixelRatio * (8. / -mv.z);
-    vAlpha = .55 + aRand.y * .45 + push * .3;
+    gl_PointSize = uSize * (.55 + aRand.w * .9) * (1. + hot * .6 + glow * .5) * uPixelRatio * (8. / -mv.z);
+    vAlpha = .55 + aRand.y * .45 + hot * .35 + glow * .5;
     vTone = aRand.x;
+    vHot = hot;
+    vGlow = glow;
   }
 `;
 
@@ -56,8 +69,13 @@ const frag = /* glsl */ `
   uniform vec3 uColorB;
   uniform float uColorMix;
   uniform float uOpacity;
+  uniform vec3 uHotA;
+  uniform vec3 uHotB;
+  uniform float uTint;
   varying float vAlpha;
   varying float vTone;
+  varying float vHot;
+  varying float vGlow;
   void main() {
     vec2 c = gl_PointCoord - .5;
     float r = length(c);
@@ -65,6 +83,10 @@ const frag = /* glsl */ `
     float a = pow(smoothstep(.5, 0., r), 1.6) * vAlpha * uOpacity;
     vec3 col = mix(uColorA, uColorB, uColorMix);
     col = mix(col, vec3(1.), smoothstep(.75, 1., vTone) * .55);
+    vec3 hotCol = mix(uHotA, uHotB, vTone);
+    col = mix(col, hotCol, clamp(vHot * 1.3, 0., 1.));
+    col = mix(col, mix(uHotA, uHotB, vTone), uTint * smoothstep(.15, .95, vTone) * .55);
+    col += vGlow * .45;
     gl_FragColor = vec4(col * a, a);
   }
 `;
@@ -95,7 +117,8 @@ export class ParticleField {
       uPixelRatio: { value: this.renderer.getPixelRatio() },
       uMouse: { value: new THREE.Vector3(99, 99, 0) }, uMouseForce: { value: 0 },
       uColorA: { value: new THREE.Color("#ece8df") }, uColorB: { value: new THREE.Color("#ece8df") },
-      uColorMix: { value: 1 }, uOpacity: { value: 1 }, uBeat: { value: 0 }
+      uColorMix: { value: 1 }, uOpacity: { value: 1 }, uBeat: { value: 0 }, uSweep: { value: 0 }, uTint: { value: 0 }, uDrift: { value: 1 },
+      uHotA: { value: new THREE.Color("#ff4d6d") }, uHotB: { value: new THREE.Color("#3cc8f2") }
     };
     this.material = new THREE.ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, uniforms: this.uniforms,
@@ -105,6 +128,15 @@ export class ParticleField {
     this.group = new THREE.Group();
     this.group.add(this.points);
     this.scene.add(this.group);
+
+    // background dust for depth
+    const dn = count > 12000 ? 1800 : 900;
+    const dpos = new Float32Array(dn * 3);
+    for (let i = 0; i < dn; i++) { dpos[i * 3] = (Math.random() - 0.5) * 22; dpos[i * 3 + 1] = (Math.random() - 0.5) * 14; dpos[i * 3 + 2] = -2 - Math.random() * 10; }
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute("position", new THREE.BufferAttribute(dpos, 3));
+    this.dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x9aa0b4, size: 0.035, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.scene.add(this.dust);
 
     this.spin = 0; this.spinTarget = 0; this.tilt = { x: 0, y: 0 };
     this.mouseNDC = new THREE.Vector2(9, 9);
@@ -136,7 +168,7 @@ export class ParticleField {
   }
 
   // morph from wherever the particles are now to a new shape
-  morphTo(target, { color = "#ece8df", x = 0, y = 0, scale = 1, spin = 0, beat = false, duration = 1.7 } = {}) {
+  morphTo(target, { color = "#ece8df", x = 0, y = 0, scale = 1, spin = 0, beat = false, sweep = 0, size = 2.9, duration = 1.7 } = {}) {
     const g = this.points.geometry;
     const from = g.attributes.aFrom.array, to = g.attributes.aTo.array;
     const m = this.uniforms.uMix.value;
@@ -157,6 +189,11 @@ export class ParticleField {
     gsap.to(u.uColorMix, { value: 1, duration: duration * 0.7, ease: "power2.out" });
     gsap.to(this.group.position, { x, y, duration: duration * 0.9, ease: "power3.inOut" });
     gsap.to(this.group.scale, { x: scale, y: scale, z: scale, duration: duration * 0.9, ease: "power3.inOut" });
+    gsap.to(u.uSweep, { value: sweep, duration: 1 });
+    gsap.to(u.uTint, { value: sweep, duration: 1.2 });
+    gsap.to(u.uSize, { value: size, duration: 1.2 });
+    gsap.to(u.uDrift, { value: sweep ? 0.45 : 1, duration: 1.2 });
+    this.tiltAmount = sweep ? 0.45 : 1;
     this.spinTarget = spin;
     this.beat = beat;
   }
@@ -182,7 +219,8 @@ export class ParticleField {
     this.spin += (this.spinTarget - this.spin) * 0.03;
     this.group.rotation.y += this.spin * dt;
     if (this.spinTarget === 0) this.group.rotation.y += (0 - this.group.rotation.y) * 0.05;
-    const tx = this.mouseActive ? this.mouseNDC.y * 0.12 : 0, ty = this.mouseActive ? this.mouseNDC.x * 0.18 : 0;
+    const ta = this.tiltAmount ?? 1;
+    const tx = this.mouseActive ? this.mouseNDC.y * 0.12 * ta : 0, ty = this.mouseActive ? this.mouseNDC.x * 0.18 * ta : 0;
     this.tilt.x += (tx - this.tilt.x) * 0.05; this.tilt.y += (ty - this.tilt.y) * 0.05;
     this.points.rotation.x = -this.tilt.x;
     this.points.rotation.y = this.tilt.y;
@@ -190,6 +228,12 @@ export class ParticleField {
     // heartbeat: lub-dub every ~1.1s
     if (this.beat) { const p = (t % 1.1) / 1.1; u.uBeat.value = Math.exp(-((p - 0.05) ** 2) / 0.002) + 0.6 * Math.exp(-((p - 0.22) ** 2) / 0.002); }
     else u.uBeat.value *= 0.9;
+
+    // dust drifts and parallaxes against the cursor
+    this.dust.rotation.z = t * 0.004;
+    this.dust.position.x += ((this.mouseActive ? -this.mouseNDC.x * 0.35 : 0) - this.dust.position.x) * 0.03;
+    this.dust.position.y += ((this.mouseActive ? -this.mouseNDC.y * 0.2 : 0) - this.dust.position.y) * 0.03;
+    this.dust.position.y += Math.sin(t * 0.2) * 0.0006;
 
     this.renderer.render(this.scene, this.camera);
   }

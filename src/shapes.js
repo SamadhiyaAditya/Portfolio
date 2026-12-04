@@ -29,34 +29,61 @@ const torus = (cx, cy, cz, R, r, a0 = 0, a1 = TAU, axis = "z") => () => {
 };
 const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
 
-// ---------- text ----------
-export function textShape(N, text, worldWidth, font = "800 220px 'Archivo Variable'", stretch = "125%") {
+// ---------- text (one or more centred lines, extruded into a few depth layers) ----------
+export function textShape(N, lines, worldWidth, wide = true) {
+  if (typeof lines === "string") lines = [lines];
+  const fs = 220, lh = fs * 0.92;
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d");
-  const fontStr = font;
-  ctx.font = fontStr;
-  try { ctx.fontStretch = stretch === "125%" ? "ultra-expanded" : "normal"; } catch (e) {}
-  const w = Math.ceil(ctx.measureText(text).width) + 40;
-  const h = 300;
+  const font = `800 ${fs}px 'Archivo Variable'`;
+  const setFont = () => { ctx.font = font; try { ctx.fontStretch = wide ? "ultra-expanded" : "normal"; } catch (e) {} };
+  setFont();
+  const w = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + 40;
+  const h = Math.ceil(lh * lines.length + 80);
   c.width = w; c.height = h;
-  ctx.font = fontStr;
-  try { ctx.fontStretch = stretch === "125%" ? "ultra-expanded" : "normal"; } catch (e) {}
-  ctx.fillStyle = "#fff";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 20, h / 2 + 10);
+  setFont();
+  ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+  lines.forEach((l, i) => ctx.fillText(l, w / 2, 40 + lh * (i + 0.5) + 8));
   const data = ctx.getImageData(0, 0, w, h).data;
-  const pts = [];
-  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 140) pts.push(x, y);
+  const pts = [], edge = [];
+  const A = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : data[(y * w + x) * 4 + 3];
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (A(x, y) > 140) {
+    pts.push(x, y);
+    if (A(x + 4, y) < 140 || A(x - 4, y) < 140 || A(x, y + 4) < 140 || A(x, y - 4) < 140) edge.push(x, y);
+  }
   const scale = worldWidth / w;
   const out = new Float32Array(N * 3);
-  const count = pts.length / 2;
+  const count = pts.length / 2, ecount = edge.length / 2;
   for (let i = 0; i < N; i++) {
-    const k = (Math.random() * count) | 0;
-    out[i * 3] = (pts[k * 2] - w / 2 + rnd(-1, 1)) * scale;
-    out[i * 3 + 1] = -(pts[k * 2 + 1] - h / 2 + rnd(-1, 1)) * scale;
-    out[i * 3 + 2] = gauss() * 0.06;
+    // a third of the particles outline the letters so the shapes read crisply
+    const useEdge = Math.random() < 0.46 && ecount;
+    const k = (Math.random() * (useEdge ? ecount : count)) | 0;
+    const src = useEdge ? edge : pts;
+    out[i * 3] = (src[k * 2] - w / 2 + rnd(-0.6, 0.6)) * scale;
+    out[i * 3 + 1] = -(src[k * 2 + 1] - h / 2 + rnd(-0.6, 0.6)) * scale;
+    out[i * 3 + 2] = useEdge ? rnd(-0.07, 0.07) : (Math.random() < 0.5 ? -0.07 : 0.07) * rnd(0.5, 1);
   }
   return out;
+}
+
+// ---------- galaxy: spiral arms for the about-me statement ----------
+export function galaxy(N) {
+  return fromSamplers(N, [
+    { w: 5, f: () => { const arm = (Math.random() * 3) | 0, r = Math.pow(Math.random(), 0.7) * 3.1, a = r * 1.35 + arm * TAU / 3 + gauss() * 0.28 / (r + 0.4); return [Math.cos(a) * r, gauss() * 0.12 * (3.3 - r) / 3, Math.sin(a) * r]; } },
+    { w: 1.2, f: () => { const r = Math.abs(gauss()) * 0.55; const a = rnd(0, TAU), u = rnd(-1, 1); return [Math.cos(a) * r, u * r * 0.5, Math.sin(a) * r]; } },
+    { w: 0.6, f: () => [gauss() * 4, gauss() * 1.2, gauss() * 4] }
+  ]);
+}
+
+// ---------- AI agents: a small neural network ----------
+export function network(N) {
+  const layers = [3, 5, 5, 2];
+  const nodes = [];
+  layers.forEach((n, li) => { for (let k = 0; k < n; k++) nodes.push({ li, p: [(li - 1.5) * 1.25, (k - (n - 1) / 2) * 0.62, Math.sin(li * 2 + k) * 0.35] }); });
+  const samplers = [];
+  nodes.forEach(nd => samplers.push({ w: 1.6, f: () => { const u = rnd(-1, 1), t = rnd(0, TAU), s = Math.sqrt(1 - u * u), r = 0.13 * Math.cbrt(Math.random()); return [nd.p[0] + r * s * Math.cos(t), nd.p[1] + r * u, nd.p[2] + r * s * Math.sin(t)]; } }));
+  nodes.forEach(a => nodes.forEach(b => { if (b.li === a.li + 1) samplers.push({ w: len(a.p, b.p) * 0.42, f: segment(a.p, b.p, 0.012) }); }));
+  return fromSamplers(N, samplers);
 }
 
 // ---------- nebula: a loose shell for the statement section ----------
@@ -191,4 +218,66 @@ export function wave(N) {
     out[i * 3 + 1] = -1.1 + Math.sin(x * 1.3) * 0.25 + Math.cos(z * 1.7 + x * 0.4) * 0.2;
   }
   return out;
+}
+
+// ---------- Lithience: a lithium-ion battery pack of cylindrical cells ----------
+export function battery(N) {
+  const cols = 4, rows = 3, r = 0.3, h = 1.4, gap = 0.7;
+  const samplers = [];
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const cx = (i - (cols - 1) / 2) * gap, cz = (j - (rows - 1) / 2) * gap;
+    samplers.push({ w: 2, f: () => { const a = rnd(0, TAU), y = rnd(-h / 2, h / 2); return [cx + Math.cos(a) * r, y - 0.2, cz + Math.sin(a) * r]; } });
+    samplers.push({ w: 0.5, f: () => { const a = rnd(0, TAU); return [cx + Math.cos(a) * r, h / 2 - 0.2, cz + Math.sin(a) * r]; } });
+    samplers.push({ w: 0.25, f: () => { const a = rnd(0, TAU), rr = 0.1 * Math.sqrt(Math.random()); return [cx + Math.cos(a) * rr, h / 2 - 0.12, cz + Math.sin(a) * rr]; } });
+  }
+  // nickel strips across the tops
+  for (let j = 0; j < rows; j++) { const cz = (j - (rows - 1) / 2) * gap; samplers.push({ w: 1.2, f: segment([-1.4, h / 2 - 0.16, cz], [1.4, h / 2 - 0.16, cz], 0.03) }); }
+  // a lightning bolt floating above
+  const b = [[0.15, 1.95, 0], [-0.3, 1.2, 0], [0.05, 1.22, 0], [-0.25, 0.6, 0]];
+  const cellCount = samplers.length;
+  samplers.push({ w: 0.7, f: segment(b[0], b[1], 0.035) }, { w: 0.35, f: segment(b[1], b[2], 0.035) }, { w: 0.7, f: segment(b[2], b[3], 0.035) });
+  // tip the pack towards the viewer so the cell tops show
+  const tip = 0.55, c = Math.cos(tip), sn = Math.sin(tip);
+  return fromSamplers(N, samplers.map((sm, i) => i < cellCount ? { w: sm.w, f: () => { const [x, y, z] = sm.f(); return [x, y * c - z * sn, y * sn + z * c]; } } : sm));
+}
+
+// ---------- a long flowing ribbon for the timeline ----------
+export function ribbon(N) {
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const x = rnd(-12, 12), v = rnd(-1, 1), strand = Math.random() < 0.5 ? 0 : Math.PI;
+    const a = x * 0.55 + strand;
+    out[i * 3] = x;
+    out[i * 3 + 1] = Math.sin(a) * 0.55 + v * 0.18 - 1.6 + gauss() * 0.03;
+    out[i * 3 + 2] = Math.cos(a) * 0.55 + gauss() * 0.03;
+  }
+  return out;
+}
+
+// ---------- RISC-V: a processor chip with pins on every side ----------
+export function chip(N) {
+  const s = 1.05, d = 0.45, samplers = [];
+  samplers.push({ w: 2.2, f: () => [rnd(-s, s), rnd(-s, s), gauss() * 0.04] });
+  const sq = (h, w) => [[-h, -h], [h, -h], [h, h], [-h, h]].forEach((a, i, arr) => { const b = arr[(i + 1) % 4]; samplers.push({ w, f: segment([a[0], a[1], 0.05], [b[0], b[1], 0.05], 0.025) }); });
+  sq(s, 0.9); sq(d, 0.7);
+  for (let k = 0; k < 6; k++) {
+    const t = -s + (k + 0.5) * (2 * s / 6);
+    samplers.push(
+      { w: 0.22, f: segment([t, s, 0], [t, s + 0.45, 0], 0.03) }, { w: 0.22, f: segment([t, -s, 0], [t, -s - 0.45, 0], 0.03) },
+      { w: 0.22, f: segment([s, t, 0], [s + 0.45, t, 0], 0.03) }, { w: 0.22, f: segment([-s, t, 0], [-s - 0.45, t, 0], 0.03) });
+  }
+  const tilt = 0.6, c = Math.cos(tilt), sn = Math.sin(tilt);
+  return fromSamplers(N, samplers.map(sm => ({ w: sm.w, f: () => { const [x, y, z] = sm.f(); return [x, y * c - z * sn, y * sn + z * c]; } })));
+}
+
+// ---------- Wi-Fi location: signal arcs over a dot ----------
+export function wifi(N) {
+  const cy = -0.95, a0 = Math.PI * 0.22, a1 = Math.PI * 0.78;
+  return fromSamplers(N, [
+    { w: 0.8, f: () => { const a = rnd(0, TAU), r = 0.17 * Math.sqrt(Math.random()); return [Math.cos(a) * r, cy + Math.sin(a) * r, gauss() * 0.06]; } },
+    { w: 1, f: torus(0, cy, 0, 0.7, 0.07, a0, a1) },
+    { w: 1.5, f: torus(0, cy, 0, 1.3, 0.07, a0, a1) },
+    { w: 2, f: torus(0, cy, 0, 1.9, 0.07, a0, a1) },
+    { w: 0.6, f: () => [rnd(-2.2, 2.2), rnd(-1.4, 1.4), rnd(-0.6, 0.6)] }
+  ]);
 }
